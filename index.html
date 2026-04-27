@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario - Suma y Resta de Fracciones</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .math-frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            margin: 0 0.25rem;
+            font-weight: bold;
+        }
+        .math-frac span:first-child {
+            border-bottom: 2px solid currentColor;
+            padding: 0 0.25rem;
+        }
+        .math-frac span:last-child {
+            padding: 0 0.25rem;
+        }
+        .option-btn {
+            transition: all 0.2s ease;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: scale(1.02);
+            border-color: #f97316; /* orange-500 */
+            background-color: #fff7ed; /* orange-50 */
+        }
+        .correct-ans {
+            background-color: #dcfce7 !important; /* green-100 */
+            color: #166534 !important; /* green-800 */
+            border-color: #22c55e !important; /* green-500 */
+        }
+        .wrong-ans {
+            background-color: #fee2e2 !important; /* red-100 */
+            color: #991b1b !important; /* red-800 */
+            border-color: #ef4444 !important; /* red-500 */
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen font-sans text-slate-800 flex items-center justify-center p-4">
+
+    <div class="max-w-3xl w-full bg-white rounded-2xl shadow-xl overflow-hidden border border-slate-200">
+        
+        <!-- Encabezado -->
+        <div class="bg-gradient-to-r from-orange-500 to-red-500 text-white p-6 text-center relative">
+            <h1 class="text-3xl font-bold flex items-center justify-center gap-3">
+                <i data-lucide="check-square" class="w-8 h-8"></i> Evaluación de Aprendizajes
+            </h1>
+            <p class="text-orange-100 mt-2 font-medium">Matemática IGER - Semana 21 (Suma y Resta)</p>
+        </div>
+
+        <!-- Pantalla de Inicio -->
+        <div id="start-screen" class="p-10 text-center">
+            <div class="w-24 h-24 bg-orange-100 text-orange-500 rounded-full flex items-center justify-center mx-auto mb-6">
+                <i data-lucide="brain-circuit" class="w-12 h-12"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-slate-800 mb-4">¿Listo para practicar?</h2>
+            <p class="text-slate-600 mb-8 max-w-lg mx-auto">Este cuestionario evaluará tus conocimientos sobre la suma y resta de fracciones (con igual y diferente denominador), el cálculo del <strong>m.c.m.</strong> y problemas lógicos.</p>
+            <button onclick="startQuiz()" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-4 px-10 rounded-xl shadow-lg transition transform hover:-translate-y-1 text-lg flex items-center justify-center mx-auto gap-2">
+                Iniciar Prueba <i data-lucide="play" class="w-5 h-5 fill-current"></i>
+            </button>
+        </div>
+
+        <!-- Pantalla del Cuestionario -->
+        <div id="quiz-screen" class="hidden">
+            <!-- Barra de progreso -->
+            <div class="w-full bg-slate-100 h-3">
+                <div id="progress-bar" class="bg-orange-500 h-3 transition-all duration-500 ease-out" style="width: 0%"></div>
+            </div>
+
+            <div class="p-8">
+                <div class="flex justify-between items-center mb-8 border-b pb-4">
+                    <span id="question-counter" class="text-slate-500 font-bold uppercase tracking-wider text-sm">Pregunta 1 de 6</span>
+                    <div class="bg-orange-100 text-orange-800 px-4 py-2 rounded-lg font-bold flex items-center gap-2">
+                        <i data-lucide="star" class="w-4 h-4 fill-current text-orange-500"></i>
+                        <span>Puntos: <span id="score-display">0</span></span>
+                    </div>
+                </div>
+
+                <!-- Pregunta -->
+                <h3 id="question-text" class="text-2xl font-bold text-slate-800 mb-8 min-h-[4rem]">
+                    <!-- Texto inyectado por JS -->
+                </h3>
+
+                <!-- Opciones -->
+                <div id="options-container" class="grid grid-cols-1 gap-4 mb-8">
+                    <!-- Botones inyectados por JS -->
+                </div>
+
+                <!-- Feedback (Explicación) -->
+                <div id="feedback-container" class="hidden p-5 rounded-xl mb-6 text-base font-medium shadow-sm border">
+                    <!-- Feedback inyectado por JS -->
+                </div>
+
+                <!-- Botón Siguiente -->
+                <div class="text-right">
+                    <button id="next-btn" onclick="nextQuestion()" class="hidden bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 px-8 rounded-xl transition shadow-md inline-flex items-center gap-2">
+                        Siguiente <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pantalla de Resultados -->
+        <div id="result-screen" class="hidden p-10 text-center">
+            <div id="result-icon" class="mb-6 flex justify-center"></div>
+            <h2 class="text-3xl font-bold text-slate-800 mb-2">¡Prueba Finalizada!</h2>
+            <p class="text-slate-600 mb-8 text-lg">Aquí tienes el resumen de tu desempeño.</p>
+            
+            <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-8 mb-10 inline-block min-w-[300px]">
+                <div class="text-6xl font-black text-orange-500 mb-3" id="final-score">0/0</div>
+                <p class="text-slate-600 font-bold text-xl" id="final-message">Mensaje final</p>
+            </div>
+
+            <div>
+                <button onclick="restartQuiz()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-3 px-8 rounded-xl transition flex items-center justify-center mx-auto gap-2">
+                    <i data-lucide="rotate-ccw" class="w-5 h-5"></i> Repasar Cuestionario
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Lógica del Cuestionario -->
+    <script>
+        lucide.createIcons();
+
+        // Base de datos de preguntas extraídas de la Semana 21
+        const questions = [
+            {
+                question: '¿Cómo se suman o restan fracciones que tienen <strong>igual denominador</strong>?',
+                options: [
+                    'Se suman/restan los denominadores y se copia el numerador.',
+                    'Se suman/restan los numeradores y se copia el mismo denominador.',
+                    'Se multiplican los denominadores y se suman los numeradores.',
+                    'Se busca el mínimo común múltiplo (m.c.m.).'
+                ],
+                correct: 1,
+                explanation: 'Para operaciones con igual denominador, la unidad está dividida en el mismo número de partes. Solo operas los numeradores y mantienes el denominador intacto.'
+            },
+            {
+                question: 'Resuelve y simplifica el resultado: <br><br> <div class="math-frac"><span>10</span><span>16</span></div> - <div class="math-frac"><span>4</span><span>16</span></div> = ?',
+                options: [
+                    '<div class="math-frac"><span>6</span><span>0</span></div>',
+                    '<div class="math-frac"><span>14</span><span>16</span></div>',
+                    '<div class="math-frac"><span>6</span><span>16</span></div>',
+                    '<div class="math-frac"><span>3</span><span>8</span></div>'
+                ],
+                correct: 3,
+                explanation: '10 - 4 = 6, por lo que queda 6/16. Al simplificar (dividiendo ambos números entre 2), obtenemos 3/8.'
+            },
+            {
+                question: 'Para comparar, sumar o restar fracciones de <strong>diferente denominador</strong>, el primer paso indispensable es:',
+                options: [
+                    'Reducirlas a un denominador común calculando el m.c.m.',
+                    'Sumar los denominadores directamente.',
+                    'Invertir la segunda fracción.',
+                    'Multiplicarlas en forma cruzada.'
+                ],
+                correct: 0,
+                explanation: 'Es imprescindible calcular el mínimo común múltiplo (m.c.m.) de los denominadores para convertirlas en fracciones equivalentes con igual denominador.'
+            },
+            {
+                question: 'Utilizando el denominador común, compara <div class="math-frac"><span>3</span><span>4</span></div> y <div class="math-frac"><span>2</span><span>3</span></div>. ¿Cuál es mayor?',
+                options: [
+                    '<div class="math-frac"><span>2</span><span>3</span></div> porque equivale a <div class="math-frac"><span>8</span><span>12</span></div>',
+                    '<div class="math-frac"><span>3</span><span>4</span></div> porque equivale a <div class="math-frac"><span>9</span><span>12</span></div>',
+                    'Son iguales.',
+                    'No se pueden comparar.'
+                ],
+                correct: 1,
+                explanation: 'El m.c.m. de 4 y 3 es 12. 3/4 equivale a 9/12, mientras que 2/3 equivale a 8/12. Por lo tanto, 9/12 > 8/12.'
+            },
+            {
+                question: 'Calcula el resultado de la siguiente operación: <br><br> <div class="math-frac"><span>2</span><span>4</span></div> + <div class="math-frac"><span>3</span><span>5</span></div> = ?',
+                options: [
+                    '<div class="math-frac"><span>5</span><span>9</span></div>',
+                    '<div class="math-frac"><span>11</span><span>10</span></div> ó 1<div class="math-frac text-sm"><span>1</span><span>10</span></div>',
+                    '<div class="math-frac"><span>22</span><span>20</span></div>',
+                    '<div class="math-frac"><span>6</span><span>20</span></div>'
+                ],
+                correct: 1,
+                explanation: 'El m.c.m. de 4 y 5 es 20. Convertimos: 10/20 + 12/20 = 22/20. Simplificando la mitad, obtenemos 11/10 (que en mixto es 1 1/10).'
+            },
+            {
+                question: 'Problema: En una cooperativa mezclan <div class="math-frac text-sm"><span>2</span><span>4</span></div> de libra de café de Antigua con <div class="math-frac text-sm"><span>3</span><span>6</span></div> de libra de café de Huehuetenango. ¿Cuánto pesa la bolsa al juntarlos?',
+                options: [
+                    '<div class="math-frac"><span>5</span><span>10</span></div> de libra',
+                    '2 libras',
+                    '1 libra exacta',
+                    '<div class="math-frac"><span>5</span><span>12</span></div> de libra'
+                ],
+                correct: 2,
+                explanation: 'El m.c.m. de 4 y 6 es 12. Convertimos: 6/12 + 6/12 = 12/12. Al dividir 12 entre 12 el resultado es exactamente 1 entero (1 libra).'
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let hasAnswered = false;
+
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackContainer = document.getElementById('feedback-container');
+        const nextBtn = document.getElementById('next-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const questionCounter = document.getElementById('question-counter');
+        const scoreDisplay = document.getElementById('score-display');
+
+        function startQuiz() {
+            startScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            currentQuestionIndex = 0;
+            score = 0;
+            updateScore();
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            hasAnswered = false;
+            feedbackContainer.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            
+            const currentQ = questions[currentQuestionIndex];
+            
+            questionText.innerHTML = currentQ.question;
+            questionCounter.innerText = `Pregunta ${currentQuestionIndex + 1} de ${questions.length}`;
+            
+            // Animación suave de barra de progreso
+            setTimeout(() => {
+                progressBar.style.width = `${((currentQuestionIndex) / questions.length) * 100}%`;
+            }, 50);
+
+            optionsContainer.innerHTML = '';
+            currentQ.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.innerHTML = option;
+                button.className = 'option-btn w-full text-left p-5 rounded-xl border-2 border-slate-200 bg-white text-slate-700 font-medium text-lg focus:outline-none';
+                button.onclick = () => selectAnswer(index, button);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function selectAnswer(selectedIndex, buttonElement) {
+            if (hasAnswered) return;
+            hasAnswered = true;
+
+            const currentQ = questions[currentQuestionIndex];
+            const allButtons = optionsContainer.children;
+
+            for (let i = 0; i < allButtons.length; i++) {
+                allButtons[i].disabled = true;
+                
+                if (i === currentQ.correct) {
+                    allButtons[i].classList.add('correct-ans');
+                } else if (i === selectedIndex) {
+                    allButtons[i].classList.add('wrong-ans');
+                } else {
+                    allButtons[i].classList.add('opacity-50');
+                }
+            }
+
+            if (selectedIndex === currentQ.correct) {
+                score += 10;
+                updateScore();
+                showFeedback(true, currentQ.explanation);
+            } else {
+                showFeedback(false, currentQ.explanation);
+            }
+
+            nextBtn.classList.remove('hidden');
+            progressBar.style.width = `${((currentQuestionIndex + 1) / questions.length) * 100}%`;
+        }
+
+        function showFeedback(isCorrect, explanationText) {
+            feedbackContainer.classList.remove('hidden', 'bg-green-50', 'border-green-200', 'text-green-800', 'bg-red-50', 'border-red-200', 'text-red-800');
+            
+            if (isCorrect) {
+                feedbackContainer.classList.add('bg-green-50', 'border-green-200', 'text-green-800');
+                feedbackContainer.innerHTML = `<p class="font-bold mb-2 flex items-center gap-2"><i data-lucide="check-circle" class="w-5 h-5 text-green-600"></i> ¡Excelente respuesta!</p> <p class="text-slate-700">${explanationText}</p>`;
+            } else {
+                feedbackContainer.classList.add('bg-red-50', 'border-red-200', 'text-red-800');
+                feedbackContainer.innerHTML = `<p class="font-bold mb-2 flex items-center gap-2"><i data-lucide="x-circle" class="w-5 h-5 text-red-600"></i> Respuesta incorrecta</p> <p class="text-slate-700">${explanationText}</p>`;
+            }
+            lucide.createIcons();
+        }
+
+        function updateScore() {
+            scoreDisplay.innerText = score;
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            
+            const maxScore = questions.length * 10;
+            const finalScoreEl = document.getElementById('final-score');
+            const finalMsgEl = document.getElementById('final-message');
+            const resultIconEl = document.getElementById('result-icon');
+
+            finalScoreEl.innerText = `${score} / ${maxScore}`;
+
+            if (score === maxScore) {
+                resultIconEl.innerHTML = '<div class="w-24 h-24 bg-yellow-100 text-yellow-500 rounded-full flex items-center justify-center"><i data-lucide="trophy" class="w-12 h-12"></i></div>';
+                finalMsgEl.innerText = "¡Excelente! Has dominado el tema de suma y resta de fracciones.";
+                finalMsgEl.className = "text-green-600 font-bold text-xl";
+            } else if (score >= maxScore * 0.6) {
+                resultIconEl.innerHTML = '<div class="w-24 h-24 bg-blue-100 text-blue-500 rounded-full flex items-center justify-center"><i data-lucide="thumbs-up" class="w-12 h-12"></i></div>';
+                finalMsgEl.innerText = "¡Buen trabajo! Estás en buen camino, repasa un poco el m.c.m.";
+                finalMsgEl.className = "text-blue-600 font-bold text-xl";
+            } else {
+                resultIconEl.innerHTML = '<div class="w-24 h-24 bg-slate-100 text-slate-500 rounded-full flex items-center justify-center"><i data-lucide="book-open" class="w-12 h-12"></i></div>';
+                finalMsgEl.innerText = "Necesitas repasar la Semana 21. ¡Sigue practicando, tú puedes!";
+                finalMsgEl.className = "text-slate-600 font-bold text-xl";
+            }
+            lucide.createIcons();
+        }
+
+        function restartQuiz() {
+            resultScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
